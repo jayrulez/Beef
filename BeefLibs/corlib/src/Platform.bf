@@ -77,6 +77,10 @@ namespace System
 		[CallingConvention(.Stdcall), CLink]
 		public static extern uint32 BfpSystem_SetCrashRelaunchCmd(char8* cmd);
 		[CallingConvention(.Stdcall), CLink]
+		public static extern void BfpSystem_SetThreadCrashNote(char8* note);
+		[CallingConvention(.Stdcall), CLink]
+		public static extern char8* BfpSystem_GetThreadCrashNote();
+		[CallingConvention(.Stdcall), CLink]
 		public static extern BfpTimeStamp BfpSystem_GetTimeStamp();
 		[CallingConvention(.Stdcall), CLink]
 		public static extern uint8 BfpSystem_InterlockedExchange8(uint8* ptr, uint8 val); /// Returns the initial value in 'ptr'
@@ -138,6 +142,10 @@ namespace System
 		public static uint32 BfpSystem_TickCount() => Runtime.NotImplemented();
 		
 		public static uint32 BfpSystem_SetCrashRelaunchCmd(char8* cmd) => Runtime.NotImplemented();
+
+		public static void BfpSystem_SetThreadCrashNote(char8* note) {}
+
+		public static char8* BfpSystem_GetThreadCrashNote() => null;
 		
 		public static BfpTimeStamp BfpSystem_GetTimeStamp() => Runtime.NotImplemented();
 		

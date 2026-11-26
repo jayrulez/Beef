@@ -107,6 +107,10 @@ BFP_EXPORT void BFP_CALLTYPE BfpSystem_SetCommandLine(int argc, char** argv);
 BFP_EXPORT void BFP_CALLTYPE BfpSystem_SetCrashReportKind(BfpCrashReportKind crashReportKind);
 BFP_EXPORT void BFP_CALLTYPE BfpSystem_AddCrashInfoFunc(BfpCrashInfoFunc crashInfoFunc);
 BFP_EXPORT void BFP_CALLTYPE BfpSystem_AddCrashInfo(const char* str); // Can do at any time, or during CrashInfoFunc callbacks
+// What the calling thread is doing, printed with the crash report if this thread crashes. Not copied: the
+//  text must stay valid until the thread sets another note, or NULL for none
+BFP_EXPORT void BFP_CALLTYPE BfpSystem_SetThreadCrashNote(const char* note);
+BFP_EXPORT const char* BFP_CALLTYPE BfpSystem_GetThreadCrashNote();
 BFP_EXPORT void BFP_CALLTYPE BfpSystem_SetCrashRelaunchCmd(const char* str);
 BFP_EXPORT void BFP_CALLTYPE BfpSystem_Shutdown();
 BFP_EXPORT void BFP_CALLTYPE BfpSystem_ShutdownCrashCatcher();

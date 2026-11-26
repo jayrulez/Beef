@@ -79,5 +79,33 @@ namespace Tests
 			Test.Assert(threadHasSignalStack);
 		}
 #endif
+
+		// A thread's crash note is its own: what it sets is what its crash report prints, another
+		// thread's is not seen, and null clears it.
+		[Test]
+		public static void TestThreadCrashNote()
+		{
+			Test.Assert(Runtime.ThreadCrashNote == null);
+			char8* note = "Orb.onUpdate on 'orb'";
+			Runtime.ThreadCrashNote = note;
+			Test.Assert(Runtime.ThreadCrashNote == note);
+
+			char8* otherSaw = "unset";
+			char8* otherOwn = null;
+			Thread thread = scope .(new [&] () =>
+				{
+					otherSaw = Runtime.ThreadCrashNote;
+					Runtime.ThreadCrashNote = "Gate.onOpen";
+					otherOwn = Runtime.ThreadCrashNote;
+				});
+			thread.Start(false);
+			thread.Join();
+			Test.Assert(otherSaw == null);
+			Test.Assert(StringView(otherOwn) == "Gate.onOpen");
+			Test.Assert(Runtime.ThreadCrashNote == note);
+
+			Runtime.ThreadCrashNote = null;
+			Test.Assert(Runtime.ThreadCrashNote == null);
+		}
 	}
 }

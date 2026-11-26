@@ -831,6 +831,15 @@ static void DoHandleDebugEvent(LPEXCEPTION_POINTERS lpEP)
 	for (auto func : CrashCatcher::Get()->mCrashInfoFuncs)
 		func();
 
+	// The unhandled exception filter runs on the thread that crashed, so this is its note
+	const char* note = BfpSystem_GetThreadCrashNote();
+	if ((note != NULL) && (note[0] != '\0'))
+	{
+		crashInfo += "In: ";
+		crashInfo += note;
+		crashInfo += "\n";
+	}
+
 	CHAR path[MAX_PATH];
 	GetModuleFileNameA(NULL, path, MAX_PATH);
 	crashInfo += "\nExecutable: ";

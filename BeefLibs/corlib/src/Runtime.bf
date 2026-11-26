@@ -479,6 +479,15 @@ namespace System
 			}
 		}
 
+		/// What the current thread is doing, printed as "In: <note>" with the crash report if this
+		/// thread crashes. The text is not copied: it must stay valid until the thread sets another
+		/// note, or null for none.
+		public static char8* ThreadCrashNote
+		{
+			get => Platform.BfpSystem_GetThreadCrashNote();
+			set => Platform.BfpSystem_SetThreadCrashNote(value);
+		}
+
 		public static void AddErrorHandler(ErrorHandlerData.ErrorHandler handler)
 		{
 			if (Compiler.IsComptime)

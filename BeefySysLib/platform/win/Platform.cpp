@@ -1214,6 +1214,19 @@ BFP_EXPORT void BFP_CALLTYPE BfpSystem_AddCrashInfo(const char* str)
 	CrashCatcher::Get()->AddInfo(str);
 }
 
+// What this thread is doing (BfpSystem_SetThreadCrashNote)
+static BF_TLS_DECLSPEC const char* gThreadCrashNote;
+
+BFP_EXPORT void BFP_CALLTYPE BfpSystem_SetThreadCrashNote(const char* note)
+{
+	gThreadCrashNote = note;
+}
+
+BFP_EXPORT const char* BFP_CALLTYPE BfpSystem_GetThreadCrashNote()
+{
+	return gThreadCrashNote;
+}
+
 BFP_EXPORT void BFP_CALLTYPE BfpSystem_SetCrashRelaunchCmd(const char* str)
 {
 	CrashCatcher::Get()->SetRelaunchCmd(str);

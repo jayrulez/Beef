@@ -738,6 +738,10 @@ static __attribute__((noinline)) bool FancyBacktrace(int skipCount)
 #endif
 }
 
+// What this thread is doing (BfpSystem_SetThreadCrashNote). Initial-exec TLS in the executable, so reading
+//  it in a signal handler allocates nothing
+static __thread const char* gThreadCrashNote;
+
 static void CrashReport()
 {
     //
@@ -754,6 +758,14 @@ static void CrashReport()
         if (!BfpGetGlobalData()->mCrashInfo.IsEmpty())
         {
             debugDump += BfpGetGlobalData()->mCrashInfo;
+            debugDump += "\n";
+        }
+
+        const char* note = gThreadCrashNote;
+        if ((note != NULL) && (note[0] != '\0'))
+        {
+            debugDump += "In: ";
+            debugDump += note;
             debugDump += "\n";
         }
 
@@ -840,6 +852,14 @@ static void SigHandler(int sig)
     auto globalData = gBfpGlobal;
     if ((globalData != NULL) && (!globalData->mCrashInfo.IsEmpty()))
         SafeWrite(globalData->mCrashInfo.GetPtr(), globalData->mCrashInfo.length());
+
+    const char* note = gThreadCrashNote;
+    if ((note != NULL) && (note[0] != '\0'))
+    {
+        SafeWrite("In: ");
+        SafeWrite(note);
+        SafeWrite("\n");
+    }
 
     SafeWrite("Signal: ");
     const char* sigName = GetSignalName(sig);
@@ -1076,6 +1096,16 @@ BFP_EXPORT void BFP_CALLTYPE BfpSystem_AddCrashInfo(const char* str) // Can do a
 	// One entry per line, as on Windows
 	if ((!crashInfo.IsEmpty()) && (!crashInfo.EndsWith('\n')))
 		crashInfo.Append('\n');
+}
+
+BFP_EXPORT void BFP_CALLTYPE BfpSystem_SetThreadCrashNote(const char* note)
+{
+    gThreadCrashNote = note;
+}
+
+BFP_EXPORT const char* BFP_CALLTYPE BfpSystem_GetThreadCrashNote()
+{
+    return gThreadCrashNote;
 }
 
 BFP_EXPORT void BFP_CALLTYPE BfpSystem_SetCrashRelaunchCmd(const char* str)
